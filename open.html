@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open the app · Pick My Fit</title>
+<style>
+:root{--bg:#fff;--fg:#1d1d1f;--muted:#6e6e73;--tint:#D6336C}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f5f7;--muted:#a1a1a6;--tint:#F06595}}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 16px 64px}
+a{color:var(--tint)} nav a{margin-right:16px} h1{font-size:28px;margin:24px 0 4px} h2{font-size:19px;margin:28px 0 8px}
+.muted{color:var(--muted);font-size:14px}
+</style></head><body><main>
+<nav><a href="./">Pick My Fit</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Support</a></nav>
+<h1 id="title">Opening Pick My Fit…</h1>
+<p id="msg">If the app doesn't open by itself, tap the button.</p>
+<p><a id="open" href="pickmyfit://auth-callback" style="display:inline-block;background:var(--tint);color:#fff;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:600">Open Pick My Fit</a></p>
+<p class="muted" id="hint">Open this email on the iPhone or iPad where Pick My Fit is installed.</p>
+<script>
+(function () {
+  var rest = location.search + location.hash;
+  var params = new URLSearchParams(location.search.slice(1) + '&' + location.hash.slice(1));
+  var title = document.getElementById('title');
+  var msg = document.getElementById('msg');
+  var btn = document.getElementById('open');
+  // Keep the one-time sign-in out of the address bar and browser history.
+  if (rest) history.replaceState(null, '', location.pathname);
+  var err = params.get('error_description') || params.get('error');
+  if (err && !params.get('access_token') && !params.get('code')) {
+    title.textContent = 'This sign-in link has expired';
+    msg.textContent = 'It may have been used already. Go back to Pick My Fit and ask for a new email.';
+    btn.textContent = 'Back to Pick My Fit';
+    return;
+  }
+  var app = 'pickmyfit://auth-callback' + rest;
+  btn.href = app;
+  if (!params.get('access_token') && !params.get('code')) {
+    title.textContent = 'Pick My Fit';
+    msg.textContent = 'Tap the button to open the app.';
+    return;
+  }
+  if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1) {
+    location.href = app;
+  } else {
+    title.textContent = 'Open this on your phone';
+    msg.textContent = 'This link signs you in to the Pick My Fit app. Open the email on the phone or tablet that has the app, and tap the link there.';
+  }
+})();
+</script>
+<p class="muted">© WhatBox LLC</p>
+</main></body></html>
